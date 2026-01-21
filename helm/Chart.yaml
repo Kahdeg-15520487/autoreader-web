@@ -1,0 +1,6 @@
+apiVersion: v2
+name: autotranslateweb
+description: Novel Reader with Auto-Translation
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  DATABASE_URL: {{ .Values.database.url | quote }}
+  REDIS_URL: {{ .Values.redis.url | quote }}
+  AUTH0_DOMAIN: {{ .Values.auth0.domain | quote }}
+  AUTH0_BACKEND_CLIENT_ID: {{ .Values.auth0.backendClientId | quote }}
+  AUTH0_FRONTEND_CLIENT_ID: {{ .Values.auth0.frontendClientId | quote }}
+  AUTH0_CALLBACK_URL: {{ .Values.auth0.callbackUrl | quote }}
+  DEFAULT_TARGET_LANG: {{ .Values.defaults.targetLanguage | quote }}
+  LLM_ADAPTER_URL: "http://{{ .Release.Name }}-llm-adapter:3004"

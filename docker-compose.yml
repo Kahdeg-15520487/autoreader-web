@@ -1,0 +1,113 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5480:5432"
+    environment:
+      - POSTGRES_USER=autotranslate
+      - POSTGRES_PASSWORD=autotranslate
+      - POSTGRES_DB=autotranslate
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autotranslate"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+
+  gateway:
+    build:
+      context: .
+      dockerfile: packages/gateway/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://autotranslate:autotranslate@postgres:5432/autotranslate
+      - REDIS_URL=redis://redis:6379
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_FRONTEND_CLIENT_ID=${AUTH0_FRONTEND_CLIENT_ID}
+      - AUTH0_API_AUDIENCE=${AUTH0_API_AUDIENCE}
+      - DEFAULT_TARGET_LANG=${DEFAULT_TARGET_LANG:-en}
+      - GATEWAY_PORT=3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  admin:
+    build:
+      context: .
+      dockerfile: packages/admin/Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=postgresql://autotranslate:autotranslate@postgres:5432/autotranslate
+      - REDIS_URL=redis://redis:6379
+      - ADMIN_PORT=3001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  crawler:
+    build:
+      context: .
+      dockerfile: packages/crawler/Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://autotranslate:autotranslate@postgres:5432/autotranslate
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    deploy:
+      replicas: 2
+
+  translator:
+    build:
+      context: .
+      dockerfile: packages/translator/Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://autotranslate:autotranslate@postgres:5432/autotranslate
+      - REDIS_URL=redis://redis:6379
+      - LLM_ADAPTER_URL=http://llm-adapter:3004
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      llm-adapter:
+        condition: service_started
+    deploy:
+      replicas: 2
+
+  llm-adapter:
+    build:
+      context: .
+      dockerfile: packages/llm-adapter/Dockerfile
+    ports:
+      - "3004:3004"
+    environment:
+      - DATABASE_URL=postgresql://autotranslate:autotranslate@postgres:5432/autotranslate
+      - LLM_ADAPTER_PORT=3004
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  postgres-data:
+  redis-data:
+

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Novel Reader</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+    <script src="https://cdn.auth0.com/js/auth0-spa-js/2.0/auth0-spa-js.production.js"></script>
+</head>
+
+<body>
+    <div class="admin-app">
+        <header class="admin-header">
+            <h1>📚 NovelReader Admin</h1>
+            <div class="auth-controls">
+                <span id="userEmail"></span>
+                <button id="logoutBtn" class="btn btn-sm" style="display:none;">Logout</button>
+                <a href="/" class="back-link">← Back to Reader</a>
+            </div>
+        </header>
+
+        <div id="loginPrompt" style="text-align:center; padding:4rem;">
+            <h2>Admin Authentication Required</h2>
+            <p>Please log in to access the admin panel.</p>
+            <button id="loginBtn" class="btn">Login with Auth0</button>
+        </div>
+
+        <div id="adminContent" style="display:none;">
+            <nav class="admin-nav">
+                <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+                <button class="nav-btn" data-tab="providers">LLM Providers</button>
+                <button class="nav-btn" data-tab="jobs">Jobs</button>
+                <button class="nav-btn" data-tab="settings">Settings</button>
+            </nav>
+
+            <main class="admin-content">
+                <!-- Dashboard Tab -->
+                <section id="dashboard" class="tab-content active">
+                    <h2>Job Status</h2>
+                    <div class="stats-grid" id="jobStats">
+                        <div class="stat-card">
+                            <h3>Crawl Queue</h3>
+                            <div class="stat-values">
+                                <span class="stat waiting">Waiting: <b id="crawlWaiting">0</b></span>
+                                <span class="stat active">Active: <b id="crawlActive">0</b></span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Translate Queue</h3>
+                            <div class="stat-values">
+                                <span class="stat waiting">Waiting: <b id="translateWaiting">0</b></span>
+                                <span class="stat active">Active: <b id="translateActive">0</b></span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="refreshStats" class="btn">🔄 Refresh Stats</button>
+                </section>
+
+                <!-- LLM Providers Tab -->
+                <section id="providers" class="tab-content">
+                    <h2>LLM Providers</h2>
+                    <div class="provider-form">
+                        <h3>Add Provider</h3>
+                        <input type="text" id="providerName" placeholder="Provider Name">
+                        <select id="providerType">
+                            <option value="openai">OpenAI</option>
+                            <option value="deepseek">DeepSeek</option>
+                            <option value="anthropic">Anthropic</option>
+                            <option value="local">Local (Ollama, etc.)</option>
+                        </select>
+                        <input type="url" id="providerUrl" placeholder="API URL (e.g., https://api.deepseek.com)">
+                        <input type="password" id="providerKey" placeholder="API Key (optional for local)">
+                        <input type="text" id="providerModel" placeholder="Model name (e.g., deepseek-chat)">
+                        <button id="addProviderBtn" class="btn">Add Provider</button>
+                    </div>
+                    <div id="providerList" class="provider-list"></div>
+                </section>
+
+                <!-- Jobs Tab -->
+                <section id="jobs" class="tab-content">
+                    <h2>Chapter Jobs</h2>
+                    <div class="filter-bar">
+                        <select id="jobStatus">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="crawling">Crawling</option>
+                            <option value="crawled">Crawled</option>
+                            <option value="translating">Translating</option>
+                            <option value="translated">Translated</option>
+                            <option value="error">Error</option>
+                        </select>
+                        <button id="filterJobs" class="btn">Filter</button>
+                    </div>
+                    <div id="jobList" class="job-list"></div>
+                </section>
+
+                <!-- Settings Tab -->
+                <section id="settings" class="tab-content">
+                    <h2>Settings</h2>
+                    <div class="setting-item">
+                        <label>Default Target Language</label>
+                        <select id="defaultTargetLang">
+                            <option value="en">English</option>
+                            <option value="vi">Vietnamese</option>
+                            <option value="zh">Chinese</option>
+                            <option value="ko">Korean</option>
+                            <option value="ja">Japanese</option>
+                        </select>
+                        <button id="saveTargetLang" class="btn">Save</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="/admin/admin.js"></script>
+</body>
+
+</html>

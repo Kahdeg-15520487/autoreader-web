@@ -1,0 +1,26 @@
+{
+    "name": "autotranslateweb",
+    "version": "1.0.0",
+    "private": true,
+    "workspaces": [
+        "packages/*"
+    ],
+    "scripts": {
+        "build": "npm run build --workspaces",
+        "dev": "npm run dev --workspace=@autotranslateweb/gateway",
+        "dev:all": "concurrently \"npm:dev:*\"",
+        "dev:gateway": "npm run dev --workspace=@autotranslateweb/gateway",
+        "dev:admin": "npm run dev --workspace=@autotranslateweb/admin",
+        "dev:crawler": "npm run dev --workspace=@autotranslateweb/crawler",
+        "dev:translator": "npm run dev --workspace=@autotranslateweb/translator",
+        "dev:llm-adapter": "npm run dev --workspace=@autotranslateweb/llm-adapter",
+        "lint": "eslint packages --ext .ts",
+        "clean": "rimraf packages/*/dist"
+    },
+    "devDependencies": {
+        "@types/node": "^20.10.0",
+        "concurrently": "^8.2.2",
+        "rimraf": "^5.0.5",
+        "typescript": "^5.3.3"
+    }
+}

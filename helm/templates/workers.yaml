@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-crawler
+spec:
+  replicas: {{ .Values.crawler.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-crawler
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-crawler
+    spec:
+      containers:
+        - name: crawler
+          image: "{{ .Values.image.repository }}/crawler:{{ .Values.image.tag }}"
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-config
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-translator
+spec:
+  replicas: {{ .Values.translator.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-translator
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-translator
+    spec:
+      containers:
+        - name: translator
+          image: "{{ .Values.image.repository }}/translator:{{ .Values.image.tag }}"
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-config
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-llm-adapter
+spec:
+  replicas: {{ .Values.llmAdapter.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-llm-adapter
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-llm-adapter
+    spec:
+      containers:
+        - name: llm-adapter
+          image: "{{ .Values.image.repository }}/llm-adapter:{{ .Values.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.llmAdapter.port }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-config
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-llm-adapter
+spec:
+  ports:
+    - port: {{ .Values.llmAdapter.port }}
+      targetPort: {{ .Values.llmAdapter.port }}
+  selector:
+    app: {{ .Release.Name }}-llm-adapter

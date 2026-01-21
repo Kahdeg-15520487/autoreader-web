@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novel Reader - Auto Translate</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h1 class="logo">📚 NovelReader</h1>
+      </div>
+
+      <div class="novel-form" id="novelForm">
+        <h3>Add Novel</h3>
+        <input type="url" id="novelUrl" placeholder="Enter novel URL..." required>
+        <select id="sourceLanguage">
+          <option value="vi">Vietnamese</option>
+          <option value="zh">Chinese</option>
+          <option value="ko">Korean</option>
+          <option value="ja">Japanese</option>
+          <option value="en">English</option>
+        </select>
+        <select id="targetLanguage">
+          <option value="vi">Vietnamese</option>
+          <option value="en">English</option>
+          <option value="zh">Chinese</option>
+        </select>
+        <button type="submit" id="addNovelBtn">Add Novel</button>
+      </div>
+
+      <div class="novel-list" id="novelList">
+        <h3>My Novels</h3>
+        <div class="novels" id="novels"></div>
+      </div>
+
+      <div class="chapter-list hidden" id="chapterList">
+        <button class="back-btn" id="backToNovels">← Back</button>
+        <h3 id="currentNovelTitle">Chapters</h3>
+        <div class="chapters" id="chapters"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="reader" id="reader">
+      <div class="reader-header" id="readerHeader">
+        <button class="toggle-sidebar" id="toggleSidebar">☰</button>
+        <span id="chapterTitle">Select a chapter to read</span>
+        <div class="nav-buttons">
+          <button id="prevChapter" disabled>← Prev</button>
+          <button id="nextChapter" disabled>Next →</button>
+        </div>
+      </div>
+
+      <div class="reader-content" id="readerContent">
+        <div class="welcome">
+          <h2>Welcome to Novel Reader</h2>
+          <p>Add a novel URL to get started. The system will automatically crawl and translate chapters for you.</p>
+        </div>
+      </div>
+
+      <div class="reader-footer" id="readerFooter">
+        <button id="retranslateBtn" class="hidden">🔄 Retranslate</button>
+        <span id="statusText"></span>
+      </div>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>
