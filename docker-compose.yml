@@ -59,6 +59,22 @@ services:
       redis:
         condition: service_started
 
+  scout:
+    build:
+      context: .
+      dockerfile: packages/scout/Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://autotranslate:autotranslate@postgres:5432/autotranslate
+      - REDIS_URL=redis://redis:6379
+      - LLM_ADAPTER_URL=http://llm-adapter:3004
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      llm-adapter:
+        condition: service_started
+
   crawler:
     build:
       context: .

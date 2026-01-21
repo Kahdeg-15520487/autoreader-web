@@ -9,8 +9,9 @@
     },
     "dependencies": {
         "@autotranslateweb/shared": "*",
-        "axios": "^1.6.5",
-        "cheerio": "^1.0.0-rc.12"
+        "puppeteer-extra": "^3.3.6",
+        "puppeteer-extra-plugin-stealth": "^2.11.2",
+        "puppeteer": "^22.0.0"
     },
     "devDependencies": {
         "tsx": "^4.7.0",

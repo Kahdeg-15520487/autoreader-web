@@ -45,6 +45,7 @@ export function createWorker<T, R>(
 
 // Queue names
 export const QUEUE_NAMES = {
+    SCOUT: 'scout',
     CRAWL: 'crawl',
     TRANSLATE: 'translate',
 } as const;

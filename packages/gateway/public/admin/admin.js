@@ -236,9 +236,14 @@ async function retranslateJob(id) {
 
 // Settings
 async function loadSettings() {
-    const result = await api('/settings/default_target_lang');
-    if (result.success && result.data?.value) {
-        document.getElementById('defaultTargetLang').value = result.data.value;
+    const langResult = await api('/settings/default_target_lang');
+    if (langResult.success && langResult.data?.value) {
+        document.getElementById('defaultTargetLang').value = langResult.data.value;
+    }
+
+    const chunkResult = await api('/settings/translation_chunk_size');
+    if (chunkResult.success && chunkResult.data?.value) {
+        document.getElementById('translationChunkSize').value = chunkResult.data.value;
     }
 }
 
@@ -249,6 +254,15 @@ document.getElementById('saveTargetLang').addEventListener('click', async () => 
         body: JSON.stringify({ value }),
     });
     alert('Setting saved!');
+});
+
+document.getElementById('saveChunkSize').addEventListener('click', async () => {
+    const value = document.getElementById('translationChunkSize').value;
+    await api('/settings/translation_chunk_size', {
+        method: 'PUT',
+        body: JSON.stringify({ value }),
+    });
+    alert('Chunk size saved!');
 });
 
 // Utils

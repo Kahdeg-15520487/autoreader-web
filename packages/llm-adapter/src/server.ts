@@ -2,28 +2,38 @@ import express from 'express';
 import cors from 'cors';
 import { queryOne } from '@autotranslateweb/shared';
 import type { LLMProvider } from '@autotranslateweb/shared';
-import { translateWithProvider, completeWithProvider } from './providers';
+import { completeWithProvider } from './providers';
 
 const app = express();
 const PORT = process.env.LLM_ADAPTER_PORT || 3004;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
 // Health check
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', service: 'llm-adapter' });
 });
 
-// Translation endpoint
-app.post('/api/translate', async (req, res) => {
+/**
+ * Generic LLM completion endpoint.
+ * All business logic (prompts, modes) should be in calling services.
+ */
+app.post('/api/complete', async (req, res) => {
     try {
-        const { text, sourceLanguage, targetLanguage, context, providerId } = req.body;
+        const {
+            systemPrompt,
+            userPrompt,
+            providerId,
+            maxTokens,
+            temperature,
+            jsonMode
+        } = req.body;
 
-        if (!text || !sourceLanguage || !targetLanguage) {
+        if (!userPrompt) {
             return res.status(400).json({
                 success: false,
-                error: 'Missing required fields: text, sourceLanguage, targetLanguage',
+                error: 'Missing required field: userPrompt',
             });
         }
 
@@ -32,14 +42,14 @@ app.post('/api/translate', async (req, res) => {
 
         if (providerId) {
             provider = await queryOne<LLMProvider>(`
-        SELECT id, name, type, api_url as "apiUrl", api_key as "apiKey", model
-        FROM llm_providers WHERE id = $1
-      `, [providerId]);
+                SELECT id, name, type, api_url as "apiUrl", api_key as "apiKey", model
+                FROM llm_providers WHERE id = $1
+            `, [providerId]);
         } else {
             provider = await queryOne<LLMProvider>(`
-        SELECT id, name, type, api_url as "apiUrl", api_key as "apiKey", model
-        FROM llm_providers WHERE is_active = true LIMIT 1
-      `);
+                SELECT id, name, type, api_url as "apiUrl", api_key as "apiKey", model
+                FROM llm_providers WHERE is_active = true LIMIT 1
+            `);
         }
 
         if (!provider) {
@@ -49,70 +59,21 @@ app.post('/api/translate', async (req, res) => {
             });
         }
 
-        console.log(`Translating with provider: ${provider.name} (${provider.type})`);
+        console.log(`Completing with provider: ${provider.name} (${provider.type})`);
 
-        const translation = await translateWithProvider(
+        const result = await completeWithProvider(
             provider,
-            text,
-            sourceLanguage,
-            targetLanguage,
-            context
+            systemPrompt || '',
+            userPrompt,
+            { maxTokens, temperature, jsonMode }
         );
 
         res.json({
             success: true,
             data: {
-                translation,
+                content: result,
                 provider: provider.name,
             },
-        });
-    } catch (error) {
-        console.error('Translation error:', error);
-        res.status(500).json({
-            success: false,
-            error: error instanceof Error ? error.message : 'Translation failed',
-        });
-    }
-});
-
-// Generic completion endpoint
-app.post('/api/complete', async (req, res) => {
-    try {
-        const { systemPrompt, userPrompt, providerId } = req.body;
-
-        if (!userPrompt) {
-            return res.status(400).json({
-                success: false,
-                error: 'Missing required field: userPrompt',
-            });
-        }
-
-        let provider: LLMProvider | null;
-
-        if (providerId) {
-            provider = await queryOne<LLMProvider>(`
-        SELECT id, name, type, api_url as "apiUrl", api_key as "apiKey", model
-        FROM llm_providers WHERE id = $1
-      `, [providerId]);
-        } else {
-            provider = await queryOne<LLMProvider>(`
-        SELECT id, name, type, api_url as "apiUrl", api_key as "apiKey", model
-        FROM llm_providers WHERE is_active = true LIMIT 1
-      `);
-        }
-
-        if (!provider) {
-            return res.status(400).json({
-                success: false,
-                error: 'No LLM provider configured',
-            });
-        }
-
-        const result = await completeWithProvider(provider, systemPrompt || '', userPrompt);
-
-        res.json({
-            success: true,
-            data: { content: result },
         });
     } catch (error) {
         console.error('Completion error:', error);

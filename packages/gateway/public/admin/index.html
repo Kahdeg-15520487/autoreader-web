@@ -109,6 +109,12 @@
                         </select>
                         <button id="saveTargetLang" class="btn">Save</button>
                     </div>
+                    <div class="setting-item">
+                        <label>Translation Chunk Size (characters)</label>
+                        <input type="number" id="translationChunkSize" min="1000" max="10000" step="500" value="4000">
+                        <button id="saveChunkSize" class="btn">Save</button>
+                        <small>Larger chunks = fewer API calls but may hit token limits. Default: 4000</small>
+                    </div>
                 </section>
             </main>
         </div>

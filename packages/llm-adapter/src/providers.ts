@@ -1,75 +1,24 @@
 import axios from 'axios';
 import type { LLMProvider } from '@autotranslateweb/shared';
 
-export async function translateWithProvider(
-    provider: LLMProvider,
-    text: string,
-    sourceLanguage: string,
-    targetLanguage: string,
-    context?: string
-): Promise<string> {
-    // Editor mode: if source and target language are the same, fix grammar instead of translating
-    const isEditorMode = sourceLanguage.toLowerCase() === targetLanguage.toLowerCase();
-
-    let systemPrompt: string;
-
-    if (isEditorMode) {
-        // Editor/Grammar fix mode
-        systemPrompt = `You are a professional fiction editor. Your task is to clean up and improve the readability of the provided text.
-
-Instructions:
-1. Fix grammar, spelling, and punctuation errors
-2. Fix gender consistency issues (he/she confusion common in machine translations)
-3. Fix name consistency (use consistent romanization/spelling of character names)
-4. Preserve all paragraph breaks
-5. Do NOT change the meaning or plot
-6. Do NOT summarize or shorten the text
-7. Keep all narrative details and dialogue
-8. Output ONLY the cleaned text, no explanations
-
-${context ? `Context: ${context}` : ''}
-
-Output the improved text:`;
-    } else {
-        // Translation mode
-        systemPrompt = `You are a professional fiction translator and editor. Your task is to translate the provided text from ${sourceLanguage} to ${targetLanguage}.
-
-IMPORTANT: You MUST output the translation in ${targetLanguage}. Do NOT output in English or any other language.
-
-Source Language: ${sourceLanguage}
-Target Language: ${targetLanguage}
-
-Instructions:
-1. Translate the text accurately while maintaining the author's style and tone
-2. Preserve the flow and readability - it should read naturally in ${targetLanguage}
-3. Fix gender consistency issues (he/she errors common in MTL)
-4. Keep character names consistent (you may provide romanization in parentheses on first mention)
-5. Preserve all paragraph breaks
-6. Do NOT summarize or shorten the text
-7. Keep all narrative details, descriptions, and dialogue
-8. Output ONLY the translated text in ${targetLanguage}, no explanations or notes
-
-${context ? `Context: ${context}` : ''}
-
-Translate the following text to ${targetLanguage}:`;
-    }
-
-    return completeWithProvider(provider, systemPrompt, text);
-}
-
+/**
+ * Generic LLM completion - no business logic, just API calls.
+ */
 export async function completeWithProvider(
     provider: LLMProvider,
     systemPrompt: string,
-    userPrompt: string
+    userPrompt: string,
+    options?: { maxTokens?: number; temperature?: number; jsonMode?: boolean }
 ): Promise<string> {
+    const { maxTokens = 8000, temperature = 0.3, jsonMode = false } = options || {};
+
     switch (provider.type) {
         case 'openai':
         case 'deepseek':
-            return callOpenAICompatible(provider, systemPrompt, userPrompt);
-        case 'anthropic':
-            return callAnthropic(provider, systemPrompt, userPrompt);
         case 'local':
-            return callOpenAICompatible(provider, systemPrompt, userPrompt);
+            return callOpenAICompatible(provider, systemPrompt, userPrompt, { maxTokens, temperature, jsonMode });
+        case 'anthropic':
+            return callAnthropic(provider, systemPrompt, userPrompt, { maxTokens, temperature });
         default:
             throw new Error(`Unsupported provider type: ${provider.type}`);
     }
@@ -78,7 +27,8 @@ export async function completeWithProvider(
 async function callOpenAICompatible(
     provider: LLMProvider,
     systemPrompt: string,
-    userPrompt: string
+    userPrompt: string,
+    options: { maxTokens: number; temperature: number; jsonMode: boolean }
 ): Promise<string> {
     const response = await axios.post(
         `${provider.apiUrl}/v1/chat/completions`,
@@ -88,15 +38,16 @@ async function callOpenAICompatible(
                 { role: 'system', content: systemPrompt },
                 { role: 'user', content: userPrompt },
             ],
-            temperature: 0.3,
-            max_tokens: 8000,
+            temperature: options.temperature,
+            max_tokens: options.maxTokens,
+            ...(options.jsonMode && { response_format: { type: 'json_object' } }),
         },
         {
             headers: {
                 'Content-Type': 'application/json',
                 ...(provider.apiKey && { Authorization: `Bearer ${provider.apiKey}` }),
             },
-            timeout: 120000, // 2 minute timeout for long translations
+            timeout: 180000, // 3 minute timeout for long responses
         }
     );
 
@@ -111,13 +62,14 @@ async function callOpenAICompatible(
 async function callAnthropic(
     provider: LLMProvider,
     systemPrompt: string,
-    userPrompt: string
+    userPrompt: string,
+    options: { maxTokens: number; temperature: number }
 ): Promise<string> {
     const response = await axios.post(
         `${provider.apiUrl}/v1/messages`,
         {
             model: provider.model,
-            max_tokens: 8000,
+            max_tokens: options.maxTokens,
             system: systemPrompt,
             messages: [
                 { role: 'user', content: userPrompt },
@@ -129,7 +81,7 @@ async function callAnthropic(
                 'x-api-key': provider.apiKey,
                 'anthropic-version': '2023-06-01',
             },
-            timeout: 120000,
+            timeout: 180000,
         }
     );
 

@@ -1,0 +1,21 @@
+{
+    "name": "@autotranslateweb/scout",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "build": "tsc",
+        "dev": "tsx watch src/worker.ts",
+        "start": "node dist/worker.js"
+    },
+    "dependencies": {
+        "@autotranslateweb/shared": "*",
+        "axios": "^1.6.2",
+        "puppeteer-extra": "^3.3.6",
+        "puppeteer-extra-plugin-stealth": "^2.11.2",
+        "puppeteer": "^22.0.0"
+    },
+    "devDependencies": {
+        "tsx": "^4.7.0",
+        "typescript": "^5.3.3"
+    }
+}

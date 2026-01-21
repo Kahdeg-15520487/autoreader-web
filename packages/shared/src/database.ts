@@ -56,6 +56,14 @@ export async function initDatabase(): Promise<void> {
       source_language TEXT NOT NULL,
       target_language TEXT NOT NULL,
       cover_url TEXT,
+      -- Blueprint columns for scraping
+      list_type TEXT DEFAULT 'SIMPLE',
+      chapter_css_selector TEXT,
+      content_selector TEXT,
+      next_button_selector TEXT,
+      trigger_selector TEXT,
+      wait_strategy TEXT DEFAULT 'NETWORK',
+      blueprint_version INTEGER DEFAULT 0,
       created_at TIMESTAMPTZ DEFAULT NOW(),
       updated_at TIMESTAMPTZ DEFAULT NOW()
     );
