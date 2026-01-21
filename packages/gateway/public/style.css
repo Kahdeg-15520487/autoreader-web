@@ -51,8 +51,31 @@ body {
   font-size: 1.5rem;
   font-weight: 700;
   background: linear-gradient(135deg, var(--accent), #a855f7);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.sidebar-close {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .sidebar-close {
+    display: block;
+  }
+
+  .sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 }
 
 /* Novel Form */
@@ -305,7 +328,7 @@ body {
   font-size: 0.875rem;
 }
 
-/* Responsive */
+/* Responsive - Mobile */
 @media (max-width: 768px) {
   .sidebar {
     position: fixed;
@@ -313,15 +336,13 @@ body {
     top: 0;
     bottom: 0;
     z-index: 100;
-    transform: translateX(-100%);
-  }
-
-  .sidebar.open {
+    width: var(--sidebar-width);
     transform: translateX(0);
+    transition: transform 0.3s ease;
   }
 
-  .toggle-sidebar {
-    display: block;
+  .sidebar.collapsed {
+    transform: translateX(-100%);
   }
 }
 

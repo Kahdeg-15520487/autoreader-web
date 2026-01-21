@@ -24,6 +24,7 @@ const retranslateBtn = document.getElementById('retranslateBtn');
 const statusText = document.getElementById('statusText');
 const toggleSidebar = document.getElementById('toggleSidebar');
 const sidebar = document.getElementById('sidebar');
+const closeSidebar = document.getElementById('closeSidebar');
 
 // API calls
 async function api(endpoint, options = {}) {
@@ -218,12 +219,22 @@ retranslateBtn.addEventListener('click', async () => {
 // Toggle sidebar
 toggleSidebar.addEventListener('click', () => {
     sidebar.classList.toggle('collapsed');
-    // Save preference
     localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
 });
 
-// Restore sidebar state from localStorage
-if (localStorage.getItem('sidebarCollapsed') === 'true') {
+// Close sidebar button (mobile)
+closeSidebar.addEventListener('click', () => {
+    sidebar.classList.add('collapsed');
+    localStorage.setItem('sidebarCollapsed', 'true');
+});
+
+// Restore sidebar state from localStorage (desktop only)
+// On mobile, we want it hidden by default
+const isMobile = window.innerWidth <= 768;
+if (!isMobile && localStorage.getItem('sidebarCollapsed') === 'true') {
+    sidebar.classList.add('collapsed');
+} else if (isMobile) {
+    // Start collapsed on mobile
     sidebar.classList.add('collapsed');
 }
 
